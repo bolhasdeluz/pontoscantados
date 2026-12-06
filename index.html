@@ -1734,7 +1734,7 @@ const API = '/api/pontos';
 
 // ── ESTADO ──
 let adminMode = false;
-let currentLayout = 'cards';
+let currentLayout = 'list';
 let pontos = [];
 let currentFilter = 'all';
 let selectedIds = new Set();
@@ -3518,6 +3518,17 @@ function renderList(dest, outros, grid) {
   grid.appendChild(wrap);
 }
 
+// mesmos detalhes que o card mostra (tipo, guia, quem gravou, data) — só que
+// numa linha só, compacta, pro modo lista
+function liMetaTexto(p) {
+  const partes = [];
+  if (p.tipo) partes.push(esc(p.tipo));
+  if (p.isGuia && p.guia) partes.push(esc(p.guia));
+  if (p.postadoPor) partes.push('por ' + esc(p.postadoPor));
+  if (p.dataGravacao) partes.push('🗓️ ' + p.dataGravacao.split('-').reverse().join('/'));
+  return partes.join(' · ');
+}
+
 function makeListItem(p, i) {
   const div = document.createElement('div');
   div.className = 'list-item-row' + (p.destaque ? ' destaque' : '');
@@ -3533,7 +3544,7 @@ function makeListItem(p, i) {
         ${p.aprender ? `<span class="aprender-badge">📚 Aprender</span>` : ''}
         ${p.destaque ? `<span style="color:#c8a000;font-size:.8rem;flex-shrink:0" title="Próxima Sessão">✦</span>` : ''}
       </div>
-      <div class="li-meta">${p.tipo ? esc(p.tipo) : ''}${p.isGuia && p.guia ? (p.tipo ? ' · ' : '') + esc(p.guia) : ''}</div>
+      <div class="li-meta">${liMetaTexto(p)}</div>
     </div>
     <div class="li-actions">
       <button class="icon-btn admin-only ${p.destaque ? 'star' : ''}" style="width:26px;height:26px" title="Destaque" onclick="event.stopPropagation();toggleDestaque('${p.id}',${p.destaque})">★</button>
@@ -5843,7 +5854,7 @@ window.plShare=async ()=>{
 })();
 
 loadLinhas(); loadGuias(); loadPostadores(); loadFilhas();
-const savedLayout = localStorage.getItem('pontos_layout') || 'cards';
+const savedLayout = localStorage.getItem('pontos_layout') || 'list';
 setLayout(savedLayout);
 renderAuthLog();
 window.addEventListener('pageshow', e => {
