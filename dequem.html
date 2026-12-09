@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>De Quem é Esse Ponto? — Jogo</title>
+<meta name="description" content="Pontos Cantados — adivinhe de qual guia é o ponto, a partir de um trecho da letra.">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff5f7;--surface:#ffffff;--border:rgba(196,57,107,0.15);--gold:#c4396b;--gold-light:#e8688a;--gold-dim:rgba(196,57,107,0.08);--text:#2a1a22;--text-dim:rgba(80,30,50,0.5);--red:#b84040;--red-dim:rgba(184,64,64,0.08);--green:#2e8b57;--green-dim:rgba(46,139,87,.1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;min-height:100vh;display:flex;flex-direction:column}
+header{background:linear-gradient(135deg,#c0405a,#d4607a 60%,#e07a90);padding:14px 18px 18px;text-align:center;box-shadow:0 2px 20px rgba(180,60,90,.25)}
+.g-header-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.g-back{color:rgba(255,255,255,.85);text-decoration:none;font-size:.78rem;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:5px 12px}
+.g-title{font-family:'Cinzel',serif;font-size:1.3rem;font-weight:700;color:#fff;letter-spacing:.04em}
+.g-sub{font-family:'Crimson Pro',serif;font-style:italic;color:rgba(255,255,255,.82);font-size:.86rem;margin-top:4px}
+.g-user-pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);color:#fff;font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.04em;cursor:pointer}
+
+main{flex:1;max-width:560px;width:100%;margin:0 auto;padding:22px 18px 60px;display:flex;flex-direction:column;gap:16px}
+
+#dq-login-aviso{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;text-align:center;font-family:'Crimson Pro',serif;font-style:italic;color:var(--text-dim)}
+#dq-login-btn{margin-top:14px;background:var(--gold);color:#fff;border:none;border-radius:20px;padding:10px 22px;font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:.06em;font-weight:700;cursor:pointer}
+
+#dq-carregando{text-align:center;padding:40px 0;font-family:'Crimson Pro',serif;font-style:italic;color:var(--text-dim)}
+#dq-erro{display:none;text-align:center;padding:30px 20px;font-family:'Crimson Pro',serif;font-style:italic;color:var(--text-dim)}
+
+.dq-placar{display:flex;gap:10px;justify-content:center}
+.dq-placar-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 18px;text-align:center;box-shadow:0 2px 10px rgba(196,57,107,.06);min-width:84px}
+.dq-placar-n{display:block;font-family:'Cinzel',serif;font-size:1.3rem;font-weight:700;color:var(--gold);line-height:1}
+.dq-placar-l{font-family:'Cinzel',serif;font-size:.52rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim)}
+
+#dq-pergunta-wrap{display:none;flex-direction:column;gap:16px}
+.dq-pergunta-titulo{font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);text-align:center}
+.dq-trecho{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--gold);border-radius:14px;padding:24px 22px;font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:600;color:var(--text);text-align:center;line-height:1.5;box-shadow:0 4px 20px rgba(196,57,107,.08)}
+.dq-nome-ponto{font-family:'Crimson Pro',serif;font-style:italic;font-size:.82rem;color:var(--text-dim);text-align:center;margin-top:-6px}
+.dq-opcoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.dq-opcoes{grid-template-columns:1fr}}
+.dq-opcao{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;font-family:'DM Sans',sans-serif;font-size:.92rem;font-weight:600;color:var(--text);cursor:pointer;transition:all .15s;text-align:center}
+.dq-opcao:hover:not(:disabled){border-color:var(--gold);background:var(--gold-dim);transform:translateY(-1px)}
+.dq-opcao:disabled{cursor:default}
+.dq-opcao.certa{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.dq-opcao.errada{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.dq-feedback{text-align:center;font-family:'Crimson Pro',serif;font-style:italic;font-size:.95rem;color:var(--text-dim);min-height:24px}
+.dq-feedback.certa{color:var(--green);font-weight:600;font-style:normal}
+.dq-feedback.errada{color:var(--red);font-weight:600;font-style:normal}
+#dq-btn-proxima{display:none;margin:0 auto;background:var(--gold);color:#fff;border:none;border-radius:20px;padding:12px 26px;font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:.08em;font-weight:700;cursor:pointer;transition:transform .15s}
+#dq-btn-proxima:hover{transform:translateY(-2px)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="g-header-top">
+    <a class="g-back" href="/">← Pontos Cantados</a>
+    <span class="g-user-pill" id="dq-user-pill" style="display:none"></span>
+  </div>
+  <div class="g-title">🎭 De Quem é Esse Ponto?</div>
+  <p class="g-sub">Leia o trecho e adivinhe de qual guia é o ponto ✦</p>
+</header>
+
+<main>
+  <div id="dq-login-aviso">
+    Entra com sua conta pra jogar e guardar sua pontuação ✦
+    <div><button id="dq-login-btn">Entrar com Google</button></div>
+  </div>
+
+  <div id="dq-carregando">Carregando pontos...</div>
+  <div id="dq-erro">Não consegui carregar pontos suficientes com letra cadastrada ainda. Volta mais tarde ✦</div>
+
+  <div class="dq-placar" id="dq-placar" style="display:none">
+    <div class="dq-placar-item"><span class="dq-placar-n" id="dq-placar-sessao">0</span><span class="dq-placar-l">Nesta sessão</span></div>
+    <div class="dq-placar-item"><span class="dq-placar-n" id="dq-placar-total">0</span><span class="dq-placar-l">Total acumulado</span></div>
+  </div>
+
+  <div id="dq-pergunta-wrap">
+    <div class="dq-pergunta-titulo">De qual guia é esse trecho?</div>
+    <div class="dq-trecho" id="dq-trecho"></div>
+    <div class="dq-nome-ponto" id="dq-nome-ponto"></div>
+    <div class="dq-opcoes" id="dq-opcoes"></div>
+    <div class="dq-feedback" id="dq-feedback"></div>
+    <button id="dq-btn-proxima">Próxima pergunta →</button>
+  </div>
+</main>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signInWithCustomToken }
+  from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import { getFirestore, doc, setDoc, getDoc, increment, serverTimestamp }
+  from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDZ_vFMHZ7t7nyJWJPRfD280VZzagqY5Ws",
+  authDomain: "terreiro-bolhas-de-luz.firebaseapp.com",
+  projectId: "terreiro-bolhas-de-luz",
+  storageBucket: "terreiro-bolhas-de-luz.firebasestorage.app",
+  messagingSenderId: "179602931861",
+  appId: "1:179602931861:web:5cf336e9077334cee05b9c",
+  measurementId: "G-6Z1WED2GB1",
+};
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+let db = null;
+try { db = getFirestore(firebaseApp); } catch (e) {}
+
+const PONTOS_POR_ACERTO = 10;
+
+// captura #ct=<customToken> anexado pelo homepage (mesmo mecanismo do
+// jogo.html/index.html) — chega já logada ao clicar na trilha da Terreirinha
+let handoffToken = null;
+(function capturarHandoffToken() {
+  try {
+    const hash = window.location.hash || '';
+    const m = hash.match(/[#&]ct=([^&]+)/);
+    if (!m) return;
+    handoffToken = decodeURIComponent(m[1]);
+    const hashLimpo = hash.replace(/[#&]ct=[^&]+/, '').replace(/^&/, '');
+    const novoHash = hashLimpo && hashLimpo !== '#' ? (hashLimpo.startsWith('#') ? hashLimpo : '#' + hashLimpo) : '';
+    history.replaceState(null, '', window.location.pathname + window.location.search + novoHash);
+  } catch (e) {}
+})();
+(async () => {
+  if (handoffToken) {
+    const token = handoffToken;
+    handoffToken = null;
+    try { await signInWithCustomToken(auth, token); } catch (e) { console.error('handoff login falhou:', e); }
+  }
+})();
+
+document.getElementById('dq-login-btn').addEventListener('click', () => {
+  signInWithPopup(auth, new GoogleAuthProvider()).catch(e => console.error('login:', e));
+});
+
+let currentUser = null;
+let pontosElegiveis = [];
+let guiasDistintos = [];
+let sessaoScore = 0;
+let totalScore = 0;
+let perguntaAtual = null; // { ponto, trecho, opcoes, correta }
+let respondendo = false;
+
+// mesma regra de "linha elegível" usada no Completa o Ponto: só entram
+// linhas que não se repetem na letra (evita ambiguidade/spoiler óbvio)
+function linhasElegiveisJogo(letra) {
+  const lines = (letra || '').split('\n').map(l => l.trim()).filter(Boolean);
+  const norm = lines.map(l => l.replace(/\s*\(?\d+\s*[xX]\)?\s*$/, '').trim().normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim());
+  const contagem = {};
+  norm.forEach(n => { contagem[n] = (contagem[n] || 0) + 1; });
+  return lines.filter((l, i) => contagem[norm[i]] === 1 && l.length >= 8);
+}
+
+function embaralhar(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+async function carregarPontos() {
+  try {
+    const res = await fetch('/api/pontos');
+    const todos = await res.json();
+    const lista = Array.isArray(todos) ? todos : [];
+    pontosElegiveis = lista
+      .filter(p => p.isGuia && p.guia && (p.letra || '').trim())
+      .map(p => ({ ...p, linhasElegiveis: linhasElegiveisJogo(p.letra) }))
+      .filter(p => p.linhasElegiveis.length > 0);
+    guiasDistintos = [...new Set(lista.filter(p => p.isGuia && p.guia).map(p => p.guia))];
+    document.getElementById('dq-carregando').style.display = 'none';
+    if (pontosElegiveis.length < 2 || guiasDistintos.length < 2) {
+      document.getElementById('dq-erro').style.display = 'block';
+      return false;
+    }
+    return true;
+  } catch (e) {
+    console.error('carregar pontos:', e);
+    document.getElementById('dq-carregando').style.display = 'none';
+    document.getElementById('dq-erro').textContent = 'Não consegui carregar os pontos agora. Tenta de novo em instantes ✦';
+    document.getElementById('dq-erro').style.display = 'block';
+    return false;
+  }
+}
+
+function montarPergunta() {
+  const ponto = pontosElegiveis[Math.floor(Math.random() * pontosElegiveis.length)];
+  const trecho = ponto.linhasElegiveis[Math.floor(Math.random() * ponto.linhasElegiveis.length)];
+  const erradas = embaralhar(guiasDistintos.filter(g => g !== ponto.guia)).slice(0, 3);
+  const opcoes = embaralhar([ponto.guia, ...erradas]);
+  perguntaAtual = { ponto, trecho, opcoes, correta: ponto.guia };
+
+  document.getElementById('dq-trecho').textContent = `"${trecho}"`;
+  document.getElementById('dq-nome-ponto').textContent = '';
+  const opcoesEl = document.getElementById('dq-opcoes');
+  opcoesEl.innerHTML = '';
+  opcoes.forEach(g => {
+    const btn = document.createElement('button');
+    btn.className = 'dq-opcao';
+    btn.textContent = g;
+    btn.addEventListener('click', () => responder(g, btn));
+    opcoesEl.appendChild(btn);
+  });
+  document.getElementById('dq-feedback').textContent = '';
+  document.getElementById('dq-feedback').className = 'dq-feedback';
+  document.getElementById('dq-btn-proxima').style.display = 'none';
+  respondendo = true;
+}
+
+async function responder(escolha, btnEscolhido) {
+  if (!respondendo) return;
+  respondendo = false;
+  const acertou = escolha === perguntaAtual.correta;
+  document.querySelectorAll('.dq-opcao').forEach(btn => {
+    btn.disabled = true;
+    if (btn.textContent === perguntaAtual.correta) btn.classList.add('certa');
+    else if (btn === btnEscolhido) btn.classList.add('errada');
+  });
+  document.getElementById('dq-nome-ponto').textContent = `— ${perguntaAtual.ponto.nome}`;
+  const feedbackEl = document.getElementById('dq-feedback');
+  if (acertou) {
+    sessaoScore += PONTOS_POR_ACERTO;
+    totalScore += PONTOS_POR_ACERTO;
+    feedbackEl.textContent = `✓ Acertou! +${PONTOS_POR_ACERTO} pontos`;
+    feedbackEl.className = 'dq-feedback certa';
+    atualizarPlacar();
+    await salvarPonto();
+  } else {
+    feedbackEl.textContent = `Essa é de ${perguntaAtual.correta}`;
+    feedbackEl.className = 'dq-feedback errada';
+  }
+  document.getElementById('dq-btn-proxima').style.display = 'inline-block';
+}
+
+function atualizarPlacar() {
+  document.getElementById('dq-placar-sessao').textContent = sessaoScore;
+  document.getElementById('dq-placar-total').textContent = totalScore;
+}
+
+async function salvarPonto() {
+  if (!db || !currentUser) return;
+  try {
+    await setDoc(doc(db, 'dequem_resultados', 'uid_' + currentUser.uid), {
+      nome: currentUser.displayName || currentUser.email || '',
+      uid: currentUser.uid,
+      pontos: increment(PONTOS_POR_ACERTO),
+      data: serverTimestamp(),
+    }, { merge: true });
+  } catch (e) { console.error('salvar ponto:', e); }
+}
+
+async function carregarTotalSalvo() {
+  if (!db || !currentUser) { totalScore = 0; return; }
+  try {
+    const snap = await getDoc(doc(db, 'dequem_resultados', 'uid_' + currentUser.uid));
+    totalScore = snap.exists() ? (snap.data().pontos || 0) : 0;
+  } catch (e) { totalScore = 0; }
+}
+
+document.getElementById('dq-btn-proxima').addEventListener('click', montarPergunta);
+
+async function iniciarJogo() {
+  document.getElementById('dq-login-aviso').style.display = 'none';
+  document.getElementById('dq-carregando').style.display = 'block';
+  await carregarTotalSalvo();
+  atualizarPlacar();
+  document.getElementById('dq-placar').style.display = 'flex';
+  const ok = await carregarPontos();
+  if (!ok) return;
+  document.getElementById('dq-pergunta-wrap').style.display = 'flex';
+  montarPergunta();
+}
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  const pill = document.getElementById('dq-user-pill');
+  if (user) {
+    pill.style.display = 'inline-flex';
+    pill.textContent = user.displayName || user.email || '';
+    iniciarJogo();
+  } else {
+    pill.style.display = 'none';
+    document.getElementById('dq-login-aviso').style.display = 'block';
+    document.getElementById('dq-carregando').style.display = 'none';
+    document.getElementById('dq-placar').style.display = 'none';
+    document.getElementById('dq-pergunta-wrap').style.display = 'none';
+  }
+});
+</script>
+</body>
+</html>
