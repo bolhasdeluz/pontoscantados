@@ -4,3 +4,14 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), camera=(), microphone=()
+
+# Complete o Ponto é embutido num pop-up dentro da Nossa Terreirinha
+# (nossa-terreirinha.html, bolhasdeluz.ong.br) — abre exceção só pra essa
+# origem confiável, mantendo bloqueado pra qualquer outro site (clickjacking)
+/jogo.html
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'self' https://bolhasdeluz.ong.br
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), camera=(), microphone=()
