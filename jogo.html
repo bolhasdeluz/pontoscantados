@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Completa o Ponto — Jogo</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script>
+// aberto dentro do pop-up da Nossa Terreirinha (iframe), não numa aba cheia
+// do site — marca cedo (antes do body pintar) pra esconder a faixa de
+// boas-vindas, o aviso "Ferramentas" e o link de voltar do cabeçalho, que
+// juntos comiam boa parte do espaço do quadro pequeno sem fazer sentido ali
+try { if (window.self !== window.top) document.documentElement.classList.add('embutido'); } catch (e) {}
+</script>
 <style>
 :root{--bg:#fff5f7;--surface:#ffffff;--border:rgba(196,57,107,0.15);--gold:#c4396b;--gold-light:#e8688a;--gold-dim:rgba(196,57,107,0.08);--text:#2a1a22;--text-dim:rgba(80,30,50,0.5);--red:#b84040;--red-dim:rgba(184,64,64,0.08);--green:#2e8b57;--green-dim:rgba(46,139,87,.1)}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -14,6 +21,13 @@ header{background:linear-gradient(135deg,#c0405a,#d4607a 60%,#e07a90);padding:14
 .g-back{color:rgba(255,255,255,.85);text-decoration:none;font-size:.78rem;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:5px 12px}
 .g-title{font-family:'Cinzel',serif;font-size:1.3rem;font-weight:700;color:#fff;letter-spacing:.04em}
 .g-sub{font-family:'Crimson Pro',serif;font-style:italic;color:rgba(255,255,255,.82);font-size:.86rem;margin-top:4px}
+/* dentro do pop-up da Nossa Terreirinha: sem faixa de boas-vindas, sem aviso
+   de "Ferramentas" (o drawer do site não faz sentido ali) e sem link de
+   voltar no cabeçalho (o pop-up já tem o × dele) — o quadro é pequeno, então
+   cada centímetro de topo importa */
+html.embutido #boas-vindas,html.embutido #menu-hint{display:none!important}
+html.embutido header{padding:10px 16px 12px}
+html.embutido .g-header-top{display:none}
 
 /* ── TOPO PADRÃO DO SITE — boas-vindas + Ferramentas (mesmo visual do
    homepage/Biblioteca Digital/catálogo de Pontos), igual em toda a casa ── */
